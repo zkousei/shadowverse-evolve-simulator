@@ -637,6 +637,10 @@ const ALLOWED_RELATED_TOKEN_EXPANSION_NAME_PAIRS = new Set([
   '新約・黒の章::新約・白の章',
   '緊急召喚::防御型ゴーレム',
   '緊急召喚::ガーディアンゴーレム',
+  '俊英の双剣士・ランスロット::水晶のエレメント',
+  '不撓不屈の騎士・ヴェイン::風晶のエレメント',
+  '竜殺しの騎士・ジークフリート::土晶のエレメント',
+  '炎帝・パーシヴァル::火晶のエレメント',
 ]);
 
 type RelatedTokenExpansionEntry<Card extends DeckRuleCard> = {
