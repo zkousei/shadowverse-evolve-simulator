@@ -862,6 +862,57 @@ describe('deckBuilderRules', () => {
     ]);
   });
 
+  it.each([
+    ['CP05-026', ['CP05-T03', 'CP05-T04', 'CP05-T05', 'CP05-T06'], ['CP05-T10', 'CP05-T12', 'CP05-T11', 'CP05-T09']],
+    ['CP05-P18', ['CP05-P87', 'CP05-P88', 'CP05-P89', 'CP05-P90'], ['CP05-P94', 'CP05-P96', 'CP05-P95', 'CP05-P93']],
+  ])('appends Dragon Knights and their elements without duplicates for %s', (id, knightIds, elementIds) => {
+    const elementNames = ['水晶のエレメント', '風晶のエレメント', '土晶のエレメント', '火晶のエレメント'];
+    const elements: DeckBuilderCardData[] = elementNames.map((name, index) => ({
+      ...tokenCard,
+      id: elementIds[index],
+      name,
+      type: 'スペル・トークン',
+      card_kind_normalized: 'token_spell',
+    }));
+    const knightNames = ['俊英の双剣士・ランスロット', '不撓不屈の騎士・ヴェイン', '竜殺しの騎士・ジークフリート', '炎帝・パーシヴァル'];
+    const knights: DeckBuilderCardData[] = knightNames.map((name, index) => ({
+      ...tokenCard,
+      id: knightIds[index],
+      name,
+      related_cards: [{ id: elements[index].id, name: elements[index].name }],
+    }));
+    const dragonKnights: DeckBuilderCardData = {
+      ...mainCard,
+      id,
+      name: 'ドラゴンナイツ',
+      type: 'スペル',
+      card_kind_normalized: 'spell',
+      related_cards: knights.map(card => ({ id: card.id, name: card.name })),
+    };
+    const catalog = [dragonKnights, ...knights, ...elements];
+    const deckState = appendRelatedTokensToDeckState({
+      mainDeck: [dragonKnights, dragonKnights],
+      evolveDeck: [],
+      leaderCards: [],
+      tokenDeck: [],
+    }, catalog, constructedRoyalRule);
+
+    expect(deckState.tokenDeck.map(card => card.id)).toEqual([...knightIds, ...elementIds]);
+    expect(appendRelatedTokensToDeckState(deckState, catalog, constructedRoyalRule)).toBe(deckState);
+
+    const existingElement = { ...elements[0], id: 'existing-element-variant' };
+    const withExistingTokens = appendRelatedTokensToDeckState({
+      mainDeck: [dragonKnights],
+      evolveDeck: [],
+      leaderCards: [],
+      tokenDeck: [knights[0], existingElement],
+    }, catalog, constructedRoyalRule);
+
+    expect(withExistingTokens.tokenDeck.map(card => card.id)).toEqual([
+      knights[0].id, existingElement.id, ...knightIds.slice(1), ...elementIds.slice(1),
+    ]);
+  });
+
   it('does not append non-allowlisted token related tokens or non-token relations', () => {
     const shallowChainedToken = {
       ...tokenCardWithRelatedTokens,
