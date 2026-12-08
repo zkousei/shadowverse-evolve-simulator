@@ -1,1 +1,1 @@
-export const MAX_SPECTATOR_CONNECTIONS = 8;
+export const MAX_SPECTATOR_CONNECTIONS = 12;

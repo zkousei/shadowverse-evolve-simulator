@@ -1535,7 +1535,7 @@ describe('useGameBoardLogic P2P reconnect', () => {
     }));
   });
 
-  it('rejects a ninth spectator while keeping the first eight active', () => {
+  it('rejects a thirteenth spectator while keeping the first twelve active', () => {
     renderHarness('/game?host=true&room=ROOM123');
 
     const peer = mockPeerJs.peers[0];
@@ -1544,7 +1544,7 @@ describe('useGameBoardLogic P2P reconnect', () => {
     });
 
     const guestConn = mockPeerJs.createConnection('guest');
-    const spectatorConns = Array.from({ length: 9 }, (_, index) => (
+    const spectatorConns = Array.from({ length: 13 }, (_, index) => (
       mockPeerJs.createConnection(`spectator-${index + 1}`, { connectionRole: 'spectator' })
     ));
     act(() => {
@@ -1558,8 +1558,8 @@ describe('useGameBoardLogic P2P reconnect', () => {
       });
     });
 
-    expect(spectatorConns[8].close).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('spectator-count')).toHaveTextContent('8');
+    expect(spectatorConns[12].close).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('spectator-count')).toHaveTextContent('12');
 
     guestConn.send.mockClear();
     spectatorConns.forEach((spectatorConn) => spectatorConn.send.mockClear());
@@ -1572,13 +1572,13 @@ describe('useGameBoardLogic P2P reconnect', () => {
       type: 'STATE_SNAPSHOT',
       source: 'host',
     }));
-    spectatorConns.slice(0, 8).forEach((spectatorConn) => {
+    spectatorConns.slice(0, 12).forEach((spectatorConn) => {
       expect(spectatorConn.send).toHaveBeenCalledWith(expect.objectContaining({
         type: 'STATE_SNAPSHOT',
         source: 'host',
       }));
     });
-    expect(spectatorConns[8].send).not.toHaveBeenCalled();
+    expect(spectatorConns[12].send).not.toHaveBeenCalled();
   });
 
   it('continues broadcasting to other spectators when one spectator send fails', () => {
@@ -1662,14 +1662,14 @@ describe('useGameBoardLogic P2P reconnect', () => {
     });
 
     const guestConn = mockPeerJs.createConnection('guest');
-    const spectatorConns = Array.from({ length: 9 }, (_, index) => (
+    const spectatorConns = Array.from({ length: 13 }, (_, index) => (
       mockPeerJs.createConnection(`spectator-${index + 1}`, { connectionRole: 'spectator' })
     ));
     act(() => {
       peer.emit('connection', guestConn);
       guestConn.open = true;
       guestConn.emit('open');
-      spectatorConns.slice(0, 8).forEach((spectatorConn) => {
+      spectatorConns.slice(0, 12).forEach((spectatorConn) => {
         peer.emit('connection', spectatorConn);
         spectatorConn.open = true;
         spectatorConn.emit('open');
@@ -1677,13 +1677,13 @@ describe('useGameBoardLogic P2P reconnect', () => {
       spectatorConns[0].emit('data', {
         type: 'SPECTATOR_LEAVE',
       });
-      peer.emit('connection', spectatorConns[8]);
-      spectatorConns[8].open = true;
-      spectatorConns[8].emit('open');
+      peer.emit('connection', spectatorConns[12]);
+      spectatorConns[12].open = true;
+      spectatorConns[12].emit('open');
     });
 
-    expect(screen.getByTestId('spectator-count')).toHaveTextContent('8');
-    expect(spectatorConns[8].close).not.toHaveBeenCalled();
+    expect(screen.getByTestId('spectator-count')).toHaveTextContent('12');
+    expect(spectatorConns[12].close).not.toHaveBeenCalled();
 
     guestConn.send.mockClear();
     spectatorConns.forEach((spectatorConn) => spectatorConn.send.mockClear());
@@ -1713,11 +1713,11 @@ describe('useGameBoardLogic P2P reconnect', () => {
       peer.emit('open');
     });
 
-    const spectatorConns = Array.from({ length: 9 }, (_, index) => (
+    const spectatorConns = Array.from({ length: 13 }, (_, index) => (
       mockPeerJs.createConnection(`spectator-${index + 1}`, { connectionRole: 'spectator' })
     ));
     act(() => {
-      spectatorConns.slice(0, 8).forEach((spectatorConn) => {
+      spectatorConns.slice(0, 12).forEach((spectatorConn) => {
         peer.emit('connection', spectatorConn);
         spectatorConn.open = true;
         spectatorConn.emit('open');
@@ -1727,13 +1727,13 @@ describe('useGameBoardLogic P2P reconnect', () => {
     spectatorConns[0].open = false;
 
     act(() => {
-      peer.emit('connection', spectatorConns[8]);
-      spectatorConns[8].open = true;
-      spectatorConns[8].emit('open');
+      peer.emit('connection', spectatorConns[12]);
+      spectatorConns[12].open = true;
+      spectatorConns[12].emit('open');
     });
 
-    expect(spectatorConns[8].close).not.toHaveBeenCalled();
-    expect(screen.getByTestId('spectator-count')).toHaveTextContent('8');
+    expect(spectatorConns[12].close).not.toHaveBeenCalled();
+    expect(screen.getByTestId('spectator-count')).toHaveTextContent('12');
 
     spectatorConns.forEach((spectatorConn) => spectatorConn.send.mockClear());
 
@@ -1758,18 +1758,18 @@ describe('useGameBoardLogic P2P reconnect', () => {
       peer.emit('open');
     });
 
-    const spectatorConns = Array.from({ length: 9 }, (_, index) => (
+    const spectatorConns = Array.from({ length: 13 }, (_, index) => (
       mockPeerJs.createConnection(`spectator-${index + 1}`, { connectionRole: 'spectator' })
     ));
     act(() => {
-      spectatorConns.slice(0, 8).forEach((spectatorConn) => {
+      spectatorConns.slice(0, 12).forEach((spectatorConn) => {
         peer.emit('connection', spectatorConn);
       });
-      peer.emit('connection', spectatorConns[8]);
+      peer.emit('connection', spectatorConns[12]);
     });
 
-    expect(spectatorConns[8].close).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId('spectator-count')).toHaveTextContent('8');
+    expect(spectatorConns[12].close).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('spectator-count')).toHaveTextContent('12');
   });
 
   it('ignores spectator events on the host side and does not treat spectator close as guest disconnect', () => {
